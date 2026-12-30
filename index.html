@@ -11,32 +11,11 @@
 	<link rel="preload" href="assets/peek.webp" as="image">
 	<link rel="preload" href="assets/star.webp" as="image">
 	<link rel="preload" href="assets/star-gold.webp" as="image">
-	<script>
-		const Root = document.documentElement;
-		const ReducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-
-		let SavedTheme = null;
-		let SavedMusic = null;
-
-		try {
-			SavedTheme = localStorage.getItem("mood-theme");
-			SavedMusic = localStorage.getItem("mood-music");
-		} catch {
-			console.warn("Couldn't read the saved settings");
-		}
-
-		Root.dataset.theme = SavedTheme === "dark" ? "dark" : "light";
-		Root.dataset.music = SavedMusic === "off" ? "off" : "on";
-
-		if ((!ReducedMotion.matches) && (!location.hash)) {
-			Root.classList.add("intro");
-			history.scrollRestoration = "manual";
-		}
-	</script>
+	<script src="settings.js"></script>
 	<link rel="stylesheet" href="style.css">
 </head>
 <body>
-	<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+	<svg class="icons" width="0" height="0" aria-hidden="true">
 		<symbol id="RobloxIcon" viewBox="0 0 24 24">
 			<path d="M18.926 23.998 0 18.892 5.075.002 24 5.108ZM15.348 10.09l-5.282-1.453-1.414 5.273 5.282 1.453z"/>
 		</symbol>
