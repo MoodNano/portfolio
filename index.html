@@ -27,6 +27,7 @@
 <style>
   @font-face { font-family: "Zen Maru Gothic"; font-weight: 500; font-display: swap; src: url("assets/zen-maru-500.woff2") format("woff2"); }
   @font-face { font-family: "Zen Maru Gothic"; font-weight: 700; font-display: swap; src: url("assets/zen-maru-700.woff2") format("woff2"); }
+  @font-face { font-family: "Zen Maru Gothic"; font-weight: 900; font-display: swap; src: url("assets/zen-maru-900.woff2") format("woff2"); }
   /* Tokyo Matcha by Khurasan, free for personal and commercial use: https://www.dafont.com/tokyo-matcha.font */
   @font-face { font-family: "Tokyo Matcha"; font-weight: 100 900; font-display: swap; src: url("assets/tokyo-matcha.woff2") format("woff2"); }
 
@@ -77,8 +78,8 @@
   }
   a { color: inherit; }
   button { font: inherit; color: inherit; cursor: pointer; }
-  /* Titles, buttons and names. Sentences and small numbers keep the easier font */
-  h1, h2, h3, h4, mark, .pill, .name, .years, .brand, .totals b, .track b, .row:not(:has(#copy)) b { font-family: "Tokyo Matcha", "Zen Maru Gothic", ui-rounded, system-ui, sans-serif; }
+  /* Only for the big text: your name, section titles, highlights and the two big numbers */
+  h1, h2, mark, .years, .brand, .totals b, .track b { font-family: "Tokyo Matcha", "Zen Maru Gothic", ui-rounded, system-ui, sans-serif; }
   svg { display: block; fill: currentColor; }
   ::selection { background: var(--pink); color: var(--ink); }
   :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
@@ -177,7 +178,8 @@
   }
   h1 > span { display: inline-block; }
   /* The font's own underscore is very long, so it's drawn as a short bar */
-  .dash { display: inline-block; width: .4em; height: .17em; margin-inline: .03em .02em; overflow: hidden; border-radius: 1em; background: currentColor; vertical-align: -.13em; text-indent: 1em; }
+  .dash { display: inline-block; width: .3em; height: .085em; margin-inline: .035em .01em; overflow: hidden; border-radius: 1em; background: currentColor; vertical-align: -.1em; text-indent: 1em; }
+  h1 .dash, .brand .dash { width: .4em; height: .17em; margin-inline: .03em .02em; vertical-align: -.13em; }
   .hero p { max-width: 31rem; margin: 1.25rem auto 0; font-size: clamp(1.0625rem, 1.5vw, 1.25rem); text-wrap: balance; }
   .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .875rem; margin-top: 1.75rem; }
   .totals { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 3rem; margin-top: 2rem; }
