@@ -7,7 +7,7 @@
 <meta name="description" content="Mood_Nano is a full stack Roblox developer. Uma Fighters, Timebomb Ultimate, FAITHFUL and more.">
 <meta name="theme-color" content="#e8e5ff">
 <link rel="icon" href="assets/icon.webp">
-<link rel="preload" href="assets/zen-maru-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/tokyo-matcha.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/peek.webp" as="image">
 <link rel="preload" href="assets/star.webp" as="image">
 <link rel="preload" href="assets/star-gold.webp" as="image">
@@ -27,7 +27,8 @@
 <style>
   @font-face { font-family: "Zen Maru Gothic"; font-weight: 500; font-display: swap; src: url("assets/zen-maru-500.woff2") format("woff2"); }
   @font-face { font-family: "Zen Maru Gothic"; font-weight: 700; font-display: swap; src: url("assets/zen-maru-700.woff2") format("woff2"); }
-  @font-face { font-family: "Zen Maru Gothic"; font-weight: 900; font-display: swap; src: url("assets/zen-maru-900.woff2") format("woff2"); }
+  /* Tokyo Matcha by Khurasan, free for personal and commercial use: https://www.dafont.com/tokyo-matcha.font */
+  @font-face { font-family: "Tokyo Matcha"; font-weight: 100 900; font-display: swap; src: url("assets/tokyo-matcha.woff2") format("woff2"); }
 
   /* ---------- Colours, all picked from the animated art ---------- */
   :root {
@@ -76,6 +77,8 @@
   }
   a { color: inherit; }
   button { font: inherit; color: inherit; cursor: pointer; }
+  /* Titles, buttons and names. Sentences and small numbers keep the easier font */
+  h1, h2, h3, h4, mark, .pill, .name, .years, .brand, .totals b, .track b, .row:not(:has(#copy)) b { font-family: "Tokyo Matcha", "Zen Maru Gothic", ui-rounded, system-ui, sans-serif; }
   svg { display: block; fill: currentColor; }
   ::selection { background: var(--pink); color: var(--ink); }
   :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
@@ -166,21 +169,21 @@
   }
   .words { position: relative; z-index: 1; }
   h1 {
-    font-size: clamp(3rem, 15vw, 8rem);
+    font-size: clamp(2.5rem, 13vw, 7rem);
     font-weight: 900;
     line-height: 1;
-    letter-spacing: -.03em;
+    letter-spacing: -.01em;
     white-space: nowrap;
   }
   h1 > span { display: inline-block; }
   /* The font's own underscore is very long, so it's drawn as a short bar */
-  .dash { display: inline-block; width: .3em; height: .085em; margin-inline: .035em .01em; overflow: hidden; border-radius: 1em; background: currentColor; vertical-align: -.1em; text-indent: 1em; }
+  .dash { display: inline-block; width: .4em; height: .17em; margin-inline: .03em .02em; overflow: hidden; border-radius: 1em; background: currentColor; vertical-align: -.13em; text-indent: 1em; }
   .hero p { max-width: 31rem; margin: 1.25rem auto 0; font-size: clamp(1.0625rem, 1.5vw, 1.25rem); text-wrap: balance; }
   .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .875rem; margin-top: 1.75rem; }
   .totals { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 3rem; margin-top: 2rem; }
   .totals b { display: block; font-size: clamp(1.625rem, 3vw, 2.5rem); font-weight: 900; line-height: 1.2; }
-  .totals i { display: inline-block; width: .55em; font-style: normal; text-align: center; }
-  .totals i.sep { width: .24em; }
+  .totals i { display: inline-block; width: .69em; font-style: normal; text-align: center; }
+  .totals i.sep { width: .27em; transform: translate(.01em, .1em) scaleY(1.35); }   /* the font's comma looks like a dot, so it's stretched */
   .totals span { color: var(--muted); }
 
   @media (min-aspect-ratio: 5/4) and (min-width: 560px) {
@@ -195,7 +198,7 @@
       -webkit-mask-composite: source-in;
       mask-composite: intersect;
     }
-    h1 { font-size: min(8.6vw, 24svh, 10rem); }
+    h1 { font-size: min(6.6vw, 19svh, 8.5rem); }
     .hero p { margin-inline: 0; }
     .actions, .totals { justify-content: start; }
     .actions .pill { min-width: 12rem; }
@@ -241,7 +244,7 @@
   /* ---------- Games ---------- */
   main { background: radial-gradient(55vmax 45vmax at 100% 58%, var(--tint-1), transparent 70%), radial-gradient(60vmax 50vmax at 0 78%, var(--tint-2), transparent 70%); }
   .games { max-width: 82rem; margin: 0 auto; padding: 3.5rem clamp(1rem, 3vw, 2.5rem) 4rem; scroll-margin-top: 1.25rem; }
-  h2 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 900; line-height: 1.15; letter-spacing: -.02em; }
+  h2 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 900; line-height: 1.15; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 1rem; margin-top: 1.5rem; }
   .grid li:first-child { grid-column: 1 / -1; }
   @media (min-width: 640px) {
