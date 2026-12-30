@@ -280,9 +280,11 @@
   .art .star:nth-child(1) { left: -8%; top: 26%; }
   .art .star:nth-child(2) { right: -10%; top: 58%; width: 26%; animation-delay: -1.5s; }
   .art .star:nth-child(3) { left: 0; bottom: 14%; width: 15%; animation-delay: -2.6s; }
-  .story > p { max-width: 40rem; margin-top: .75rem; font-size: 1.125rem; text-wrap: pretty; }
+  .story > p { max-width: 43rem; margin-top: .75rem; font-size: 1.125rem; text-wrap: pretty; }
   .story { container-type: inline-size; }
   .story > .years { max-width: none; margin-top: 1.25rem; font-size: 1.375rem; font-size: min(2rem, 6.6cqi); font-weight: 900; line-height: 1.3; letter-spacing: -.01em; }
+  .story mark { padding: .05em .4em .1em; border-radius: .4em; background: var(--pink); color: var(--ink); font-weight: 900; white-space: nowrap; }
+  .story > p + p:not(.years) { margin-top: .625rem; }
   .years b { display: inline-block; margin-inline: -.04em; padding: .02em .4em .06em; border-radius: .45em; rotate: -2deg; background: var(--pink); color: var(--ink); font-weight: 900; }
   .clip { margin: 1.25rem 0 0; }
   .screen { position: relative; overflow: hidden; border-radius: 1.25rem; background: #0b0820; }
@@ -340,6 +342,7 @@
   #music[aria-pressed="true"] { border-color: var(--pink); background: var(--pink); color: var(--ink); }
   #music[aria-pressed="true"]::after { display: none; }
   .song { position: fixed; right: clamp(.75rem, 2vw, 2rem); bottom: clamp(.75rem, 2vw, 2rem); z-index: 3; display: flex; align-items: center; gap: .75rem; width: min(25rem, 100vw - 1.5rem); height: 3rem; padding: 0 .5rem 0 1.25rem; border-radius: 2rem; background: #20124f; color: #fff; animation: song-in .5s cubic-bezier(.2, 1.25, .4, 1); }
+  [data-theme="dark"] .song { background: #3d2c8f; }
   .song[hidden] { display: none; }
   /* keep the text above the bar while it's there */
   @media (max-width: 100rem) { :root[data-music="on"] .foot { padding-bottom: 5rem; } }
@@ -619,7 +622,9 @@
     </div>
     <div class="story">
       <h2 id="about-title">About me</h2>
-      <p>I can take a feature all the way, from the server code to what players see and feel on screen. I'm a developer on four games and senior developer on Uma Fighters.</p>
+      <p>I'm a game developer who's <mark>HELLA addicted</mark> to coding.</p>
+      <p>I'd like it if you gave me an opportunity to improve myself. I'll always keep improving and never stop.</p>
+      <p>I can do a lot of things, like a base game framework from server to client, and polishing how the client feels. For example, velocity stuff like car driving and all that.</p>
       <p class="years">I got <b>1 year</b> of experience</p>
       <figure class="clip">
         <div class="screen" id="screen">
