@@ -1,0 +1,1363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mood_Nano | Roblox developer</title>
+<meta name="description" content="Mood_Nano is a full stack Roblox developer. Uma Fighters, Timebomb Ultimate, FAITHFUL and more.">
+<meta name="theme-color" content="#e8e5ff">
+<link rel="icon" href="assets/icon.webp">
+<link rel="preload" href="assets/zen-maru-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/peek.webp" as="image">
+<link rel="preload" href="assets/star.webp" as="image">
+<link rel="preload" href="assets/star-gold.webp" as="image">
+<script>
+  // Runs before anything is drawn, so the right theme and the intro start without a flash
+  const root = document.documentElement;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let savedTheme, savedMusic;
+  try { savedTheme = localStorage.getItem('mood-theme'); savedMusic = localStorage.getItem('mood-music'); } catch {}
+  root.dataset.theme = savedTheme === 'dark' ? 'dark' : 'light';
+  root.dataset.music = savedMusic === 'off' ? 'off' : 'on';
+  if (!calm.matches && !location.hash) {
+    root.classList.add('intro');
+    history.scrollRestoration = 'manual';
+  }
+</script>
+<style>
+  @font-face { font-family: "Zen Maru Gothic"; font-weight: 500; font-display: swap; src: url("assets/zen-maru-500.woff2") format("woff2"); }
+  @font-face { font-family: "Zen Maru Gothic"; font-weight: 700; font-display: swap; src: url("assets/zen-maru-700.woff2") format("woff2"); }
+  @font-face { font-family: "Zen Maru Gothic"; font-weight: 900; font-display: swap; src: url("assets/zen-maru-900.woff2") format("woff2"); }
+
+  /* ---------- Colours, all picked from the animated art ---------- */
+  :root {
+    --pink: #ff86e4;     /* her dress */
+    --ink: #20124f;      /* the dark side of the book */
+    --bg: #e8e5ff;       /* the light beams */
+    --surface: #f8f6ff;
+    --line: #c3bbf0;
+    --text: var(--ink);
+    --muted: #5b4f96;
+    --accent: #5140c9;   /* her hat */
+    --second: #5140c9;
+    --second-text: #ffffff;
+    --tint-1: rgb(255 150 232 / .38);
+    --tint-2: rgb(120 200 255 / .42);
+    --tint-3: rgb(150 128 255 / .34);
+    --shade: rgb(50 34 120 / .5);
+    color-scheme: light;
+  }
+  [data-theme="dark"] {
+    --bg: #17134b;       /* the night behind her */
+    --surface: #221c66;
+    --line: #453c9c;
+    --text: #f4f1ff;
+    --muted: #b7aff0;
+    --accent: #ff9dea;
+    --second: #b4f7ff;   /* candle flames */
+    --second-text: var(--ink);
+    --tint-1: rgb(200 70 200 / .26);
+    --tint-2: rgb(44 100 210 / .5);
+    --tint-3: rgb(110 72 220 / .42);
+    --shade: rgb(8 5 36 / .7);
+    color-scheme: dark;
+  }
+
+  /* ---------- Base ---------- */
+  *, *::before, *::after { box-sizing: border-box; }
+  body, h1, h2, h3, h4, p, ul { margin: 0; }
+  ul { padding: 0; list-style: none; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: 500 1rem/1.6 "Zen Maru Gothic", ui-rounded, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  svg { display: block; fill: currentColor; }
+  ::selection { background: var(--pink); color: var(--ink); }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+  [hidden] { display: none !important; }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .625rem;
+    min-height: 3.5rem;
+    padding: .5rem 2rem;
+    border: 0;
+    border-radius: 99px;
+    font-size: 1.125rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: rotate .2s cubic-bezier(.3, 1.8, .5, 1), scale .2s cubic-bezier(.3, 1.8, .5, 1);
+  }
+  .pill:hover { rotate: -2deg; scale: 1.04; }
+  .pill:active { scale: .97; }
+  .pill:focus-visible { border-radius: 99px; }
+  .pill svg { width: 1.375rem; height: 1.375rem; }
+  .primary { background: var(--pink); color: var(--ink); }
+  .second { background: var(--second); color: var(--second-text); }
+
+  .round {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1.5px solid var(--line);
+    border-radius: 50%;
+    background: var(--bg);
+    color: var(--text);
+    transition: background-color .15s, border-color .15s, color .15s;
+  }
+  .round:hover, .round.done { border-color: var(--pink); background: var(--pink); color: var(--ink); }
+  .round:focus-visible { border-radius: 50%; }
+  .round svg { width: 1.25rem; height: 1.25rem; }
+
+  /* ---------- Top bar: only the theme switch until you scroll ---------- */
+  .bar {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .75rem clamp(1rem, 3vw, 2.5rem);
+    border-bottom: 1px solid transparent;
+    transition: background-color .2s, border-color .2s;
+  }
+  .brand { display: flex; align-items: center; gap: .625rem; margin-right: auto; font-weight: 700; text-decoration: none; }
+  .brand img { width: 2.25rem; height: 2.25rem; border-radius: 50%; background: #d9d2ff; }
+  .bar .pill { min-height: 2.75rem; padding: .25rem 1.25rem; font-size: 1rem; }
+  .brand, .bar .pill { visibility: hidden; opacity: 0; translate: 0 -8px; transition: opacity .2s, translate .2s, visibility .2s, rotate .2s, scale .2s; }
+  .scrolled .bar { background: var(--bg); border-color: var(--line); }
+  .scrolled .brand, .scrolled .bar .pill { visibility: visible; opacity: 1; translate: none; }
+  [data-theme="dark"] .moon, [data-theme="light"] .sun { display: none; }
+
+  /* ---------- First screen: the animated art with your name on it ----------
+     Tall and square screens: art on top, words under it. Wide screens: words left, art right. */
+  /* Blends the bottom of the first screen into the page */
+  .hero::after { content: ""; position: absolute; inset: auto 0 0; height: 18%; background: linear-gradient(transparent, var(--bg)); }
+  .hero {
+    position: relative;
+    display: grid;
+    place-items: end center;
+    min-height: 100svh;
+    padding: 0 1rem clamp(1.5rem, 5svh, 4rem);
+    overflow: hidden;
+    background: radial-gradient(60vmax 50vmax at 0 100%, var(--tint-1), transparent 70%), radial-gradient(50vmax 40vmax at 12% 0, var(--tint-2), transparent 70%), var(--bg);
+    text-align: center;
+  }
+  .film {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: calc(100% - 15rem);
+    object-fit: cover;
+    object-position: 38% 0;
+    -webkit-mask-image: linear-gradient(#000 55%, transparent);
+    mask-image: linear-gradient(#000 55%, transparent);
+  }
+  .words { position: relative; z-index: 1; }
+  h1 {
+    font-size: clamp(3rem, 15vw, 8rem);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -.03em;
+    white-space: nowrap;
+  }
+  h1 > span { display: inline-block; }
+  /* The font's own underscore is very long, so it's drawn as a short bar */
+  .dash { display: inline-block; width: .3em; height: .085em; margin-inline: .035em .01em; overflow: hidden; border-radius: 1em; background: currentColor; vertical-align: -.1em; text-indent: 1em; }
+  .hero p { max-width: 31rem; margin: 1.25rem auto 0; font-size: clamp(1.0625rem, 1.5vw, 1.25rem); text-wrap: balance; }
+  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .875rem; margin-top: 1.75rem; }
+  .totals { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 3rem; margin-top: 2rem; }
+  .totals b { display: block; font-size: clamp(1.625rem, 3vw, 2.5rem); font-weight: 900; line-height: 1.2; }
+  .totals i { display: inline-block; width: .55em; font-style: normal; text-align: center; }
+  .totals i.sep { width: .24em; }
+  .totals span { color: var(--muted); }
+
+  @media (min-aspect-ratio: 5/4) and (min-width: 560px) {
+    .hero { place-items: center start; padding: 4rem clamp(1.5rem, 6vw, 10rem); text-align: left; }
+    .film {
+      left: auto;
+      width: min(72%, 200svh);
+      height: 100%;
+      object-position: 12% 12%;
+      -webkit-mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / .1) 9%, rgb(0 0 0 / .4) 21%, rgb(0 0 0 / .8) 33%, #000 45%), linear-gradient(#000 80%, transparent);
+      mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / .1) 9%, rgb(0 0 0 / .4) 21%, rgb(0 0 0 / .8) 33%, #000 45%), linear-gradient(#000 80%, transparent);
+      -webkit-mask-composite: source-in;
+      mask-composite: intersect;
+    }
+    h1 { font-size: min(8.6vw, 24svh, 10rem); }
+    .hero p { margin-inline: 0; }
+    .actions, .totals { justify-content: start; }
+    .actions .pill { min-width: 12rem; }
+    .totals { margin-top: 2.5rem; }
+  }
+
+  /* ---------- Intro: she's only here for this, then she's gone ---------- */
+  .curtain, .peek { display: none; position: fixed; }
+  .intro body, .opening body { overflow: hidden; }
+  .intro .curtain, .opening .curtain, .intro .peek.ready, .opening .peek.ready { display: block; }
+  .curtain { inset: 0; z-index: 5; overflow: hidden; background: var(--bg); }
+  .curtain::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 150vmax;
+    aspect-ratio: 1;
+    translate: -45% 45%;
+    background: radial-gradient(closest-side, var(--tint-3), transparent);
+    animation: glow .8s ease-out both;
+  }
+  @keyframes glow { from { scale: .2; opacity: 0; } }
+  .opening .hero { z-index: 6; }
+  .opening .bar { z-index: 8; }
+  /* The glowing stars from the art jump out from behind her into the empty side */
+  .pops { position: absolute; inset: 7% 4% 9% 44%; }
+  .pops img { position: absolute; left: calc(var(--x) * 1% - var(--s) * .5vmin); top: calc(var(--y) * 1% - var(--s) * .5vmin); width: calc(var(--s) * 1vmin); height: auto; }
+  @media (max-aspect-ratio: 1/1) { .pops { inset: 7% 8% 58%; } }
+  /* She sits a little past the left and bottom edges to hide where the drawing is cut */
+  .peek {
+    left: 0;
+    bottom: 0;
+    z-index: 7;
+    height: min(94svh, 112vw);
+    aspect-ratio: 1072 / 1400;
+    transform-origin: 0 100%;
+    translate: -6% 6%;
+    pointer-events: none;
+  }
+  .peek img { display: block; width: 100%; height: 100%; }
+
+  /* ---------- Games ---------- */
+  main { background: radial-gradient(55vmax 45vmax at 100% 58%, var(--tint-1), transparent 70%), radial-gradient(60vmax 50vmax at 0 78%, var(--tint-2), transparent 70%); }
+  .games { max-width: 82rem; margin: 0 auto; padding: 3.5rem clamp(1rem, 3vw, 2.5rem) 4rem; scroll-margin-top: 1.25rem; }
+  h2 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 900; line-height: 1.15; letter-spacing: -.02em; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 1rem; margin-top: 1.5rem; }
+  .grid li:first-child { grid-column: 1 / -1; }
+  @media (min-width: 640px) {
+    .grid { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.75rem 1.25rem; }
+    .grid li, .grid li:first-child { grid-column: span 6; }
+    .grid li:nth-child(n + 5) { grid-column: span 4; }
+  }
+  @media (min-width: 1000px) and (min-aspect-ratio: 9/10) {
+    .grid li, .grid li:nth-child(n + 5) { grid-column: span 3; }
+    .grid li:nth-child(-n + 3) { grid-column: span 4; }
+  }
+  .game { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; }
+  .shot { display: block; position: relative; margin-bottom: .625rem; overflow: hidden; border-radius: 14px; background: var(--surface); }
+  .shot img:first-child { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; transition: scale .35s cubic-bezier(.2, .8, .3, 1); }
+  .game:hover .shot { outline: 3px solid var(--pink); outline-offset: 3px; }
+  .game:hover .shot img:first-child { scale: 1.05; }
+
+  /* Stickers that pop out of a picture's bottom corner */
+  .mood { position: absolute; bottom: 0; width: auto; height: 62%; }
+  .mood.left { left: 0; }
+  .mood.right { right: 0; }
+  .shot .mood { translate: 0 105%; transition: translate .35s cubic-bezier(.2, 1.3, .4, 1); }
+  .game:is(:hover, :focus-visible) .mood { translate: none; }
+  .name { display: block; font-size: 1.125rem; font-weight: 700; line-height: 1.3; }
+  .role { display: block; color: var(--muted); font-size: .9375rem; line-height: 1.45; }
+  .stats { display: flex; flex-wrap: wrap; column-gap: .625rem; color: var(--muted); font-size: .875rem; line-height: 1.5; }
+  .stats > span { white-space: nowrap; }
+  .stats b { color: var(--text); font-weight: 700; }
+
+  /* ---------- About ---------- */
+  .me { scroll-margin-top: 4rem; display: grid; gap: 1.5rem; max-width: 82rem; margin: 0 auto; padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 0; }
+  .art { position: relative; justify-self: center; width: min(20rem, 82%); }
+  .art::before { content: ""; position: absolute; left: 50%; top: 50%; width: 104%; aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; background: linear-gradient(160deg, #8fdcff, #b9a5ff 50%, #ff9fe8); }
+  .solo { position: relative; display: block; width: 100%; height: auto; }
+  .art .star { position: absolute; width: 22%; height: auto; }
+  .art .star:nth-child(1) { left: -8%; top: 26%; }
+  .art .star:nth-child(2) { right: -10%; top: 58%; width: 26%; animation-delay: -1.5s; }
+  .art .star:nth-child(3) { left: 0; bottom: 14%; width: 15%; animation-delay: -2.6s; }
+  .story > p { max-width: 40rem; margin-top: .75rem; font-size: 1.125rem; text-wrap: pretty; }
+  .story { container-type: inline-size; }
+  .story > .years { max-width: none; margin-top: 1.25rem; font-size: 1.375rem; font-size: min(2rem, 6.6cqi); font-weight: 900; line-height: 1.3; letter-spacing: -.01em; }
+  .years b { display: inline-block; margin-inline: -.04em; padding: .02em .4em .06em; border-radius: .45em; rotate: -2deg; background: var(--pink); color: var(--ink); font-weight: 900; }
+  .clip { margin: 1.25rem 0 0; }
+  .screen { position: relative; overflow: hidden; border-radius: 1.25rem; background: #0b0820; }
+  .screen video { display: block; width: 100%; height: auto; aspect-ratio: 1600 / 818; }
+  .screen button { position: absolute; inset: 0; display: grid; place-items: center; width: 100%; padding: 0; border: 0; background: none; }
+  .screen button:focus-visible { outline-offset: -.375rem; border-radius: 1.25rem; }
+  .screen svg { width: 4.5rem; height: 4.5rem; padding: 1.125rem; border-radius: 50%; background: var(--ink); fill: #fff; transition: scale .2s cubic-bezier(.2, 1.4, .4, 1); }
+  .screen button:hover svg { scale: 1.1; }
+  .screen button:active svg { scale: .96; }
+  .screen.playing button { display: none; }
+  .clip figcaption { margin-top: .625rem; color: var(--muted); }
+  .clip figcaption p { color: var(--text); }
+  .clip small { display: block; margin-top: .125rem; font-size: .875rem; }
+  @media (min-width: 760px) {
+    .me { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+    .art { width: min(30rem, 92%); }
+  }
+
+  /* ---------- Ending: the friends drawing on the night sky from the animated art ---------- */
+  .ending {
+    position: relative;
+    display: grid;
+    gap: 1.5rem;
+    margin: 0 clamp(.75rem, 2vw, 2rem);
+    padding: 1.25rem 1.25rem 2.25rem;
+    color: #fff;
+    text-align: center;
+  }
+  .sky {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: 2rem;
+    background:
+      radial-gradient(40rem 34rem at 6% 20%, rgb(90 240 255 / .42), transparent),
+      radial-gradient(34rem 28rem at 96% 24%, rgb(90 240 255 / .3), transparent),
+      radial-gradient(60% 75% at 52% 112%, rgb(255 110 225 / .75), transparent),
+      linear-gradient(110deg, #1c4bb0, #3f3cbd 48%, #5a37b4 75%, #33308f);
+  }
+  /* The light beams */
+  .sky::before { content: ""; position: absolute; inset: -150% -15%; rotate: -24deg; background: linear-gradient(90deg, transparent 21%, rgb(226 190 255 / .26) 23%, rgb(226 190 255 / .1) 29%, transparent 30%, transparent 46%, rgb(255 170 240 / .22) 47.5%, rgb(255 170 240 / .08) 51%, transparent 52%, transparent 71%, rgb(190 214 255 / .24) 73%, rgb(190 214 255 / .07) 81%, transparent 82%); }
+  /* The dust in the air */
+  .sky::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 12% 22%, #fff 1px, transparent 2px), radial-gradient(circle at 68% 12%, #dff 1.5px, transparent 2.5px), radial-gradient(circle at 41% 63%, #fff 1px, transparent 2px), radial-gradient(circle at 86% 71%, #fdf 1.5px, transparent 2.5px), radial-gradient(circle at 27% 88%, #dff 1px, transparent 2px); background-size: 13rem 11rem, 17rem 13rem, 11rem 15rem, 19rem 17rem, 15rem 12rem; opacity: .6; }
+  .friends { position: relative; justify-self: center; width: min(100%, 44rem); height: auto; border: .3rem solid #fff; border-radius: 1.25rem; }
+  .ask { position: relative; z-index: 1; }
+  .ask h2 { font-size: clamp(2rem, 4vw, 4rem); text-wrap: balance; }
+  .ask .pill { margin-top: 1.25rem; }
+  .foot { padding: 1rem clamp(1rem, 3vw, 2.5rem) 1.25rem; color: var(--muted); font-size: .875rem; text-align: center; text-wrap: balance; }
+  .foot a { color: inherit; font-weight: 700; }
+
+  /* ---------- Background music ---------- */
+  #music { position: relative; }
+  #music::after { content: ""; position: absolute; left: 50%; top: 50%; width: 1.75rem; height: .15rem; border-radius: 1rem; rotate: 45deg; translate: -50% -50%; background: currentColor; box-shadow: 0 0 0 .125rem var(--bg); transition: box-shadow .15s; }
+  #music:hover::after { box-shadow: 0 0 0 .125rem var(--pink); }
+  #music[aria-pressed="true"] { border-color: var(--pink); background: var(--pink); color: var(--ink); }
+  #music[aria-pressed="true"]::after { display: none; }
+  .song { position: fixed; right: clamp(.75rem, 2vw, 2rem); bottom: clamp(.75rem, 2vw, 2rem); z-index: 3; display: flex; align-items: center; gap: .75rem; width: min(25rem, 100vw - 1.5rem); height: 3rem; padding: 0 .5rem 0 1.25rem; border-radius: 2rem; background: #20124f; color: #fff; animation: song-in .5s cubic-bezier(.2, 1.25, .4, 1); }
+  .song[hidden] { display: none; }
+  /* keep the text above the bar while it's there */
+  @media (max-width: 100rem) { :root[data-music="on"] .foot { padding-bottom: 5rem; } }
+  @media not all and (min-aspect-ratio: 5/4) { :root[data-music="on"] .hero { padding-bottom: 5.25rem; } }
+  @keyframes song-in { from { opacity: 0; translate: 0 2rem; } }
+  .song iframe { flex: 1; min-width: 0; height: 20px; border: 0; color-scheme: light; }
+  .song p { font-size: .75rem; line-height: 1.25; white-space: nowrap; }
+  .track b { display: block; font-size: .875rem; }
+  #song-note { flex: 1; }
+  .song iframe[hidden], .song p[hidden] { display: none; }
+  .song button { display: grid; place-items: center; width: 2rem; height: 2rem; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+  .song button:hover { background: var(--pink); color: var(--ink); }
+  .song svg { width: 1rem; height: 1rem; }
+
+  /* A candle is one still picture that floats. Only its flame changes shape. */
+  .light { position: absolute; height: auto; pointer-events: none; animation: float 4s ease-in-out infinite alternate; will-change: transform; }
+  .light > img:last-child { position: relative; display: block; width: 100%; height: auto; }
+  .flame { position: absolute; height: auto; }
+  .a .flame { width: 43.2%; left: -6%; bottom: 96%; }
+  .b .flame { width: 45.1%; left: -19.4%; bottom: 88.4%; }
+  .c .flame { width: 48%; left: -13.9%; bottom: 88.3%; }
+  @keyframes float { to { transform: translateY(-.75rem); } }
+  .star { animation: twinkle 3.2s ease-in-out infinite alternate; will-change: transform, opacity; }
+  @keyframes twinkle { from { opacity: .55; transform: scale(.86) rotate(-6deg); } to { transform: scale(1) rotate(6deg); } }
+  .ending .star { position: absolute; width: calc(var(--s) * 1rem); height: auto; }
+  .far { filter: blur(2px); opacity: .7; }
+
+  @media (min-width: 640px) and (max-aspect-ratio: 5/4) {
+    .ending { padding: 2.5rem 2rem 3rem; }
+    .ending .c { width: 8rem; right: 1rem; top: 1rem; }
+    .ending .near { width: 7.5rem; left: 2.5rem; bottom: 1.25rem; }
+    .ending .s1 { --s: 5; right: 3rem; bottom: 1.5rem; }
+    .ending .s2 { --s: 3; right: 8rem; bottom: 5rem; }
+  }
+  .a, .far, .ending .s3, .ending .s5, .ending .s6 { display: none; }
+  .c { width: 5.5rem; right: .25rem; top: .5rem; animation-delay: -1.4s; }
+  .near { width: 4.25rem; left: 1rem; bottom: .75rem; animation-delay: -2.6s; }
+  .s1 { --s: 3; right: 1.25rem; bottom: .75rem; }
+  .s2 { --s: 2; right: 1.25rem; bottom: 4.25rem; animation-delay: -1.2s; }
+  .s3 { --s: 2.5; left: .5rem; bottom: 11.5rem; animation-delay: -2.1s; }
+  .s4 { --s: 2; left: 40%; bottom: .5rem; animation-delay: -.6s; }
+
+  /* Ending with the words beside the drawing */
+  @media (min-width: 760px) and (min-aspect-ratio: 5/4) {
+    .ending { grid-template-columns: minmax(0, 9fr) minmax(0, 11fr); align-items: center; gap: 0; min-height: min(34rem, 86svh); padding: 3.5rem clamp(2.5rem, 5vw, 6rem) 3.5rem 0; }
+    .friends { grid-area: 1 / 2; border-width: .4rem; border-radius: 1.75rem; rotate: 1.5deg; }
+    .ask { grid-area: 1 / 1; padding: 0 1.5rem 0 34%; }
+    .a, .far { display: block; }
+    .a { width: min(17rem, 17vw); left: 2rem; bottom: -1.4rem; animation-name: sink; }
+    .c { width: min(10rem, 10vw); right: .5rem; top: 1.25rem; }
+    .near { width: min(9rem, 9vw); left: 41%; bottom: 1.5rem; }
+    .one { width: 5rem; left: 24%; top: 4.5rem; animation-delay: -3s; }
+    .two { width: 4rem; left: 37%; top: 3rem; animation-delay: -1s; }
+    .three { display: none; }
+    .s1 { --s: 5; left: 17%; right: auto; top: 3rem; bottom: auto; }
+    .s2 { --s: 3.5; left: 33%; right: auto; bottom: 5rem; }
+    .s3 { --s: 3.5; left: 20%; bottom: 2rem; }
+    .s4 { --s: 4; left: auto; right: 1rem; bottom: 3rem; }
+    .ending .s3, .ending .s5, .ending .s6 { display: block; }
+    .s5 { --s: 3; left: 31%; top: 5.5rem; animation-delay: -1.8s; }
+    .s6 { --s: 4; left: 47%; top: .75rem; animation-delay: -2.7s; }
+  }
+  @media (max-height: 480px) and (min-aspect-ratio: 5/4) { .ending .far, .ending .s2, .ending .s5 { display: none; } }
+  /* The big candle is cut by the bottom edge, so it only sinks and comes back */
+  @keyframes sink { to { transform: translateY(.6rem); } }
+
+  /* ---------- Pop-ups ---------- */
+  dialog {
+    width: min(38rem, 100vw - 2rem);
+    max-height: calc(100dvh - 2rem);
+    padding: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--surface);
+    color: var(--text);
+    border: 1.5px solid var(--line);
+    border-radius: 20px;
+  }
+  dialog::backdrop { background: var(--shade); }
+  dialog[open] { animation: pop .3s cubic-bezier(.2, 1.4, .4, 1); }
+  dialog[open]::backdrop { animation: fade .2s; }
+  @keyframes pop { from { opacity: 0; translate: 0 24px; rotate: -1.5deg; scale: .96; } }
+  @keyframes fade { from { opacity: 0; } }
+  .close { position: sticky; top: .75rem; float: right; margin: .75rem .75rem -3.5rem 0; z-index: 1; }
+
+  /* Message */
+  #message { width: min(46rem, 100vw - 2rem); overflow: visible; border: 0; border-radius: 0; background: none; }
+  .card { position: relative; max-height: calc(100dvh - 2rem); overflow: auto; border: 1.5px solid var(--line); border-radius: 20px; background: var(--surface); }
+  #message .close { position: absolute; top: .875rem; right: .875rem; margin: 0; background: none; }
+  #message .close:hover { background: var(--pink); }
+  /* On phones she sits on top of the box, on wider screens she stands inside it */
+  .hello { position: relative; height: 10.5rem; overflow: hidden; pointer-events: none; }
+  .hello img { position: absolute; left: 50%; bottom: 0; width: auto; height: 100%; translate: -50% 0; transition: translate .3s cubic-bezier(.2, 1.1, .4, 1); }
+  .hello img:last-child, .hello.thanks img:first-child { translate: -50% 102%; }
+  .hello.thanks img:last-child { translate: -50% 0; }
+  .ways { padding: 1.25rem 1.5rem 1rem; }
+  .ways h3, .details h3 { font-size: 1.75rem; font-weight: 900; line-height: 1.2; letter-spacing: -.01em; }
+  .row { display: flex; align-items: center; gap: 1rem; padding: .875rem 0; border-top: 1px solid var(--line); }
+  .ways h3 + .row { margin-top: 1rem; }
+  a.row, .row a { text-decoration: none; }
+  .row > svg { flex: none; width: 1.75rem; height: 1.75rem; }
+  .row .who { flex: 1; min-width: 0; line-height: 1.35; }
+  .row .who > span { display: block; color: var(--muted); font-size: .875rem; }
+  .row b { display: flex; align-items: center; gap: .375rem; font-weight: 700; transition: color .15s; }
+  .row:hover b { color: var(--accent); }
+  .row > img { flex: none; width: 2.75rem; height: 2.75rem; object-fit: cover; }
+  .avatar { border-radius: 50%; background: #d9d2ff; }
+  .server { border-radius: 12px; }
+  .who[href^="mailto"] b { display: block; }
+  .badge { width: 1.125rem; height: 1.125rem; }
+  .round .tick, .round.done .sheets { display: none; }
+  .round.done .tick { display: block; }
+
+  /* Game details */
+  .cover { position: relative; overflow: hidden; }
+  .cover img:first-child { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; max-height: 60dvh; object-fit: cover; }
+  .cover .mood { height: 48%; }
+  dialog[open] .cover .mood { animation: rise .45s .2s cubic-bezier(.2, 1.3, .4, 1) backwards; }
+  @keyframes rise { from { translate: 0 105%; } }
+  .details { padding: 1.5rem 1.5rem 0; }
+  .details > .role { font-size: 1rem; }
+  .numbers { display: flex; flex-wrap: wrap; gap: .5rem 2rem; margin-top: 1rem; }
+  .numbers span { color: var(--muted); font-size: .9375rem; line-height: 1.4; }
+  .numbers b { display: block; color: var(--text); font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
+  .details .pill { min-height: 3rem; margin-top: 1.25rem; padding: .375rem 1.5rem; font-size: 1rem; }
+  .details .pill svg { width: 1.125rem; height: 1.125rem; }
+  .about { padding: 1.25rem 1.5rem 1.5rem; }
+  h4 { margin-bottom: .375rem; font-size: 1.125rem; font-weight: 700; }
+  .text { white-space: pre-line; overflow-wrap: anywhere; }
+
+  @media (min-width: 640px), (min-width: 560px) and (max-height: 480px) {
+    #message[open] { display: grid; grid-template-columns: 42% 1fr; align-items: end; }
+    .card { grid-area: 1 / 1 / 2 / 3; padding-left: 42%; }
+    .hello { grid-area: 1 / 1; z-index: 1; height: min(20.75rem, 100dvh - 2rem, (100vw - 2rem) * .47); margin: 0 0 1.5px 1.5px; border-bottom-left-radius: 18px; }
+    .ways { padding: 1.75rem 1.75rem 1.25rem .5rem; }
+  }
+
+  /* ---------- Wide screens (16:9 and friends) ---------- */
+  @media (min-width: 1000px) and (min-aspect-ratio: 5/4) {
+    :root { font-size: clamp(100%, min(1.8vh, 1.1vw), 220%); }
+  }
+  /* Tablets and upright monitors */
+  @media (min-width: 640px) and (max-aspect-ratio: 5/4) {
+    :root { font-size: clamp(100%, min(2.3vw, 1.7vh), 200%); }
+  }
+
+  @media (min-aspect-ratio: 5/4) and (min-width: 1000px), (min-aspect-ratio: 5/4) and (min-width: 560px) and (max-height: 480px) {
+    #details .close { position: absolute; top: .875rem; right: .875rem; margin: 0; }
+
+    #details {
+      width: min(72rem, 100vw - 4rem, (100dvh - 4rem) * 16 / 9);
+      aspect-ratio: 16 / 9;
+      max-height: none;
+      overflow: hidden;
+    }
+    #details[open] { display: grid; grid-template: auto minmax(0, 1fr) / 58% minmax(0, 1fr); }
+    .cover { grid-area: 1 / 1; }
+    .cover img:first-child { max-height: none; }
+    .details { grid-area: 2 / 1; padding-top: 1.125rem; }
+    .about { grid-area: 1 / 2 / 3 / 3; display: flex; flex-direction: column; min-height: 0; padding: 0; border-left: 1.5px solid var(--line); }
+    .about h4 { margin: 0; padding: 1.375rem 4.5rem .75rem 1.5rem; }
+    .text { flex: 1; min-height: 0; padding: 0 1.5rem 1.5rem; overflow-y: auto; overscroll-behavior: contain; }
+  }
+
+  /* ---------- Phones ---------- */
+  @media (max-width: 999px) {
+    .games { padding-block: 2.5rem 3rem; scroll-margin-top: 2.25rem; }
+  }
+  /* Phones on their side */
+  @media (max-height: 480px) and (min-aspect-ratio: 5/4) {
+    .hero { padding-block: 1rem; }
+    .hero p { margin-top: .75rem; font-size: 1rem; }
+    .actions { gap: .625rem; margin-top: 1rem; }
+    .actions .pill { min-width: 0; min-height: 2.75rem; padding: .25rem 1.25rem; font-size: 1rem; }
+    .totals { margin-top: 1rem; }
+    .totals b { font-size: 1.5rem; }
+
+    #details { width: calc(100vw - 2rem); height: calc(100dvh - 2rem); aspect-ratio: auto; }
+    #details[open] { grid-template-columns: 42% minmax(0, 1fr); }
+    .details { overflow-y: auto; padding: .75rem 1rem; }
+    .details h3 { font-size: 1.25rem; }
+    .details > .role { font-size: .875rem; }
+    .numbers { gap: .25rem .875rem; margin-top: .375rem; }
+    .numbers b { font-size: 1rem; }
+    .numbers span { font-size: .8125rem; }
+    .details .pill { min-height: 2.5rem; margin-top: .625rem; padding: .25rem 1.25rem; }
+    .about h4 { padding: 1rem 4rem .5rem 1.25rem; }
+    .text { padding: 0 1.25rem 1.25rem; font-size: .9375rem; }
+  }
+  @media (max-width: 480px) {
+    .actions { gap: .75rem; }
+    .actions .pill { min-width: 0; flex: 1 1 9rem; padding-inline: 1rem; font-size: 1.0625rem; }
+    .totals { gap: .5rem 2.25rem; margin-top: 1.5rem; }
+    .name { font-size: 1rem; }
+    .role { font-size: .875rem; }
+    .numbers { column-gap: 1.125rem; }
+    .numbers span { font-size: .875rem; }
+    .numbers b { font-size: 1.125rem; }
+    .details .pill { display: flex; }
+  }
+
+  @media (max-width: 400px) {
+    .brand > span { display: none; }
+    .ways { padding-inline: 1rem; }
+    .row { gap: .75rem; }
+  }
+  @media (max-width: 350px) {
+    .actions .pill { flex-basis: 7rem; padding-inline: .5rem; }
+    .actions .pill svg { display: none; }
+  }
+
+  /* Theme switch: the new theme opens as a circle from the button */
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="roblox" viewBox="0 0 24 24"><path d="M18.926 23.998 0 18.892 5.075.002 24 5.108ZM15.348 10.09l-5.282-1.453-1.414 5.273 5.282 1.453z"/></symbol>
+  <symbol id="discord" viewBox="0 0 24 24"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></symbol>
+  <symbol id="mail" viewBox="0 0 24 24"><path d="M3 4h18a2 2 0 0 1 2 2v.6l-11 6.6L1 6.600V6a2 2 0 0 1 2-2Zm-2 4.900V18a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V8.900l-10.500 6.300a1 1 0 0 1-1 0Z"/></symbol>
+  <symbol id="copy-icon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.250" stroke-linejoin="round" stroke-linecap="round" d="M9 9h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2ZM5 15a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2"/></symbol>
+  <symbol id="tick" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" d="m5 13 4.500 4.500L19 7"/></symbol>
+  <symbol id="cross" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M5 5l14 14M19 5 5 19"/></symbol>
+  <symbol id="verified" viewBox="0 0 28 28"><rect x="5.890" width="22.890" height="22.890" rx="3.500" transform="rotate(15 5.890 0)" fill="#335fff"/><path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m8.900 14.300 3.300 3.300 7-7"/></symbol>
+  <symbol id="pad" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7.5 6h9a5 5 0 0 1 4.9 4l1.100 5.200a2.600 2.600 0 0 1-4.600 2.100L16 15H8l-1.900 2.300a2.600 2.600 0 0 1-4.600-2.100L2.600 10a5 5 0 0 1 4.900-4ZM8 9v3M6.500 10.500h3M15 10.500h.01M17.500 10.500h.01"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.500"/><path fill="none" stroke="currentColor" stroke-width="2.250" stroke-linecap="round" d="M12 2v2M12 20v2M2 12h2M20 12h2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/></symbol>
+  <symbol id="note" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.250" stroke-linecap="round" stroke-linejoin="round" d="M9 17.500V5.500l10-2v12"/><circle cx="6.500" cy="17.500" r="2.600"/><circle cx="16.500" cy="15.500" r="2.600"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M20.500 14.600A8.900 8.900 0 0 1 9.400 3.500a.6.6 0 0 0-.8-.7 9.900 9.900 0 1 0 12.600 12.600.6.6 0 0 0-.7-.8Z"/></symbol>
+</svg>
+
+<header class="bar">
+  <a class="brand" href="#top" aria-label="Mood_Nano, back to top"><img src="assets/icon.webp" alt="" width="192" height="192"><span>Mood<span class="dash">_</span>Nano</span></a>
+  <button class="pill second" type="button" data-open="message"><svg aria-hidden="true"><use href="#mail"/></svg>Message</button>
+  <button class="round" id="music" type="button" aria-pressed="false" aria-label="Background music" title="Turn music on">
+    <svg aria-hidden="true"><use href="#note"/></svg>
+  </button>
+  <button class="round" id="theme" type="button" aria-label="Switch to dark mode">
+    <svg class="sun" aria-hidden="true"><use href="#sun"/></svg>
+    <svg class="moon" aria-hidden="true"><use href="#moon"/></svg>
+  </button>
+</header>
+
+<div class="curtain"><div class="pops" aria-hidden="true"></div></div>
+<div class="peek" aria-hidden="true"><img src="assets/peek.webp" alt="" width="1072" height="1400"></div>
+
+<main id="top">
+  <section class="hero">
+    <video class="film" muted loop playsinline disablepictureinpicture preload="auto" poster="assets/bg-still.webp" aria-hidden="true" tabindex="-1">
+      <source src="assets/bg.mp4" type="video/mp4">
+    </video>
+
+    <div class="words">
+      <h1 aria-label="Mood_Nano"><span data-in="left">Mood<span class="dash">_</span></span><span data-in="right">Nano</span></h1>
+      <p data-in="up">Hello, I'm a full stack Roblox programmer. I&nbsp;can do both the back end and the front end.</p>
+      <div class="actions">
+        <a class="pill primary" href="#games" data-in="left"><svg aria-hidden="true"><use href="#pad"/></svg>View games</a>
+        <button class="pill second" type="button" data-open="message" data-in="right"><svg aria-hidden="true"><use href="#mail"/></svg>Message</button>
+      </div>
+      <div class="totals">
+        <div data-in="up"><b id="all-visits" role="img"></b><span>total visits</span></div>
+        <div data-in="up" id="now" hidden><b id="all-playing" role="img"></b><span>playing now</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="me" id="about" aria-labelledby="about-title">
+    <div class="art">
+      <img class="star" src="assets/star-gold.webp" alt="" width="360" height="360" loading="lazy">
+      <img class="star" src="assets/star.webp" alt="" width="360" height="360" loading="lazy">
+      <img class="star" src="assets/star-gold.webp" alt="" width="360" height="360" loading="lazy">
+      <img class="solo" src="assets/solo.webp" alt="Drawing of Mood_Nano's character winking and throwing a peace sign" width="1011" height="1400" loading="lazy">
+    </div>
+    <div class="story">
+      <h2 id="about-title">About me</h2>
+      <p>I can take a feature all the way, from the server code to what players see and feel on screen. I'm lead developer on four games and senior developer on Uma Fighters.</p>
+      <p class="years">I got <b>1 year</b> of experience</p>
+      <figure class="clip">
+        <div class="screen" id="screen">
+          <video id="clip" src="assets/showcase.mp4" poster="assets/showcase.webp" width="1600" height="818" preload="none" playsinline></video>
+          <button type="button" id="play" aria-label="Play video, it has sound"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8.500 5.700a1.200 1.200 0 0 1 1.800-1l10 6.200a1.300 1.300 0 0 1 0 2.200l-10 6.200a1.200 1.200 0 0 1-1.800-1z"/></svg></button>
+        </div>
+        <figcaption>
+          <p>I coded everything in this video, for example the cutscene and visual effects.</p>
+          <small>The animation, visual effect and sound effect assets aren't mine, though.</small>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- To edit a game: data-peak is the all-time peak, data-visits and the .desc text are
+       only used until the live numbers and description load from Roblox. -->
+  <section class="games" id="games" aria-labelledby="games-title">
+    <h2 id="games-title">Games</h2>
+    <ul class="grid">
+      <li>
+        <button class="game" type="button" aria-haspopup="dialog" data-universe="9906439488" data-visits="3948215" data-peak="2171" data-link="https://www.roblox.com/games/77032800566065/Uma-Fighters">
+          <span class="shot"><img src="assets/uma-fighters.webp" alt="" width="768" height="432" loading="lazy"><img class="mood left" src="assets/mood-angry.webp" alt="" width="404" height="420" loading="lazy"></span>
+          <span class="name">Uma Fighters</span>
+          <span class="role">Senior Developer</span>
+          <span class="stats"></span>
+        </button>
+        <p class="desc" hidden>"umas doing anything but racing"
+
+⭐ Like + Favourite the game for more updates!
+👥 Join the group to get 1 FREE Emote!
+
+[[ 🖥️ CONTROLS ]] -- SUPPORTS 📱💻🎮 (MOBILE, PC, CONSOLE)
+Basic Attack | LMB
+Front / Side Dash | Q
+Evasive | Q (while ragdolled)
+G | Awakening
+1 - 4 | Skills
+Character Special | R
+Emote | B
+Quick Character Selection | RMB Selection
+
+( hold SPACE in air to do special Front / Back dash )
+
+⚔️ inspired by JJS and many battleground games</p>
+      </li>
+      <li>
+        <button class="game" type="button" aria-haspopup="dialog" data-universe="10769999776" data-visits="10742804" data-peak="6210" data-link="https://www.roblox.com/games/125311969980436/FAITHFUL-BETA">
+          <span class="shot"><img src="assets/faithful.webp" alt="" width="768" height="432" loading="lazy"><img class="mood left" src="assets/mood-cat.webp" alt="" width="373" height="420" loading="lazy"></span>
+          <span class="name">FAITHFUL</span>
+          <span class="role">Contributor</span>
+          <span class="stats"></span>
+        </button>
+        <p class="desc" hidden>FAITHFUL is a PORT of Beatrun, the parkour gamemode from Garry's Mod.
+
+Please do play BEATRUN if you do enjoy this game!
+
+This game tends to be hard for new players.
+
+CREDITS
+• datae (EarthyKiller127) - original creator of Beatrun
+• JonnyBro and all contributors - Beatrun Community Edition
+• relaxtakenotes - made Beatrun Community Edition possible
+• MTB - Beatrun Reanimated animations
+• Mirror's Edge by DICE / EA - the inspiration for Beatrun
+
+Fan-made. Not affiliated with or endorsed by Facepunch Studios, DICE or Electronic Arts.</p>
+      </li>
+      <li>
+        <button class="game" type="button" aria-haspopup="dialog" data-universe="9914581074" data-visits="47486798" data-peak="9537" data-link="https://www.roblox.com/games/72930661540365/Timebomb-Ultimate">
+          <span class="shot"><img src="assets/timebomb-ultimate.webp" alt="" width="768" height="432" loading="lazy"><img class="mood right" src="assets/mood-shy.webp" alt="" width="399" height="420" loading="lazy"></span>
+          <span class="name">Timebomb Ultimate</span>
+          <span class="role">Lead Developer</span>
+          <span class="stats"></span>
+        </button>
+        <p class="desc" hidden>Welcome to Timebomb Ultimate!
+
+The game is still beta, if you experience bugs, please report them in our official community server located under Social Links.
+👍Like + ⭐Favorite for more updates!
+
+To ensure the best possible experience, please ensure that you are in a server with the lowest ping possible.
+
+CURRENT ACTIVE CODES:
+UPDATE5
+BUGSQUASH
+NOMOREDELAYS
+THANKSFOR1MILMEMBERS
+THANKSFOR15MILVISITS
+FREECOINS
+TIMEBOMB
+CHECK THE GROUP FOR MORE!
+NEW CODES FOR UPD 6 COMING SOON!
+
+How to Play:
+💣 You have 15 seconds to pass the bomb before it explodes!
+🏃 Touch another player to pass the bomb and stay alive!
+🗺️ The map changes every 15 minutes so explore the different maps!
+
+Abilities &amp; Shops:
+🛒 Buy powerful abilities and cool cosmetics in the shop
+⚡ Use abilities to escape, trick others, or survive longer!
+
+Tips:
+🔥 Find different strategies and juke your enemies!
+🧠 Use your abilities wisely
+😈 Trick other players &amp; break their ankles!
+
+Good luck… and don’t explode 💣💥</p>
+      </li>
+      <li>
+        <button class="game" type="button" aria-haspopup="dialog" data-universe="10780458097" data-visits="1735171" data-peak="676" data-link="https://www.roblox.com/games/140112576570538/1-Huss-Training">
+          <span class="shot"><img src="assets/huss-training.webp" alt="" width="768" height="432" loading="lazy"><img class="mood right" src="assets/mood-amazed.webp" alt="" width="420" height="420" loading="lazy"></span>
+          <span class="name">+1 Huss Training</span>
+          <span class="role">Lead Developer</span>
+          <span class="stats"></span>
+        </button>
+        <p class="desc" hidden>🏀 Welcome to +1 Huss Training!
+In this town nobody locks in except you. While everyone is out partying, you have been training to become the top 1 husser.
+
+🎁 CODES (join the group to redeem!):
+⭐ UPDATE5
+⭐ TRADING
+⭐ CUTSCENES
+⭐ DUELS
+⭐ GETHUSSING
+
+How to Play:
+👟 Huss for stronger shots and shoot from further away
+🎯 Time your shot and shoot within the green range for the perfect accuracy
+💰 Earn cash from every shot and buy upgrades for stronger husses
+🚧 Unlock 40 zones across 4 worlds
+🔥 Collect rare balls, from Common all the way to Cosmic rarity
+🍀 Get Lucky Shots for huge rewards
+👑 Go Pro to rank up from Rookie to THE HUSSER
+🌍 Reach Rank 16 to unlock World 2!
+🌑Reach Rank 32 to unlock World 3!
+🪐Reach Rank 50 to unlock World 4!
+
+The game is currently in BETA so please expect bugs, if you find any do report them in our group, we will continuously work on improvements to improve your experiences
+
+Tags (ignore): huss huss huss, in this town, valley, party, training, basketball</p>
+      </li>
+      <li>
+        <button class="game" type="button" aria-haspopup="dialog" data-universe="10781326525" data-visits="44596" data-link="https://www.roblox.com/games/95489279559185/Huss-Legends">
+          <span class="shot"><img src="assets/huss-legends.webp" alt="" width="768" height="432" loading="lazy"><img class="mood right" src="assets/mood-proud.webp" alt="" width="420" height="420" loading="lazy"></span>
+          <span class="name">Huss Legends</span>
+          <span class="role">Lead Developer</span>
+          <span class="stats"></span>
+        </button>
+        <p class="desc" hidden>In this town, everybody husses, including ME
+HUSS HUSS HUSS
+HUSS HUSS HUSS!
+
+How to play:
+🗣️ Huss to gain Huss Currency
+⬆️ Unlock different upgrades to earn more Huss Currency
+🔄 Rebirth to gain more multipliers, better upgrades, traits, &amp; unlock characters with buffs &amp; different cool and unique cutscenes!
+⚔️Duel your friends or enemies for rewards, wins and a intense match!
+🏆 Make your way to the top of the leaderboards by Hussing!
+👍 Like the game &amp; join the group for a 1.25x multiplier &amp; FREE Normal Auto Huss!
+👥 We also post updates on the game in our group, occasionally releasing codes announced there!
+
+🎁 CODES (like the game + join the group to redeem!):
+⭐ RELEASE
+⭐ HUSS
+⭐ BOOST
+
+📋Credits:
+Inspired by Sherbert Phonk Game &amp; In this town videos
+
+Tags (ignore):
+huss huss huss, huss, hussing, in this town, while they're out partying, party, partying, incremental, simulator, grind, town, training, button, aura, farming, sigma, mog, looksmax, valley, basketball, sports, legends</p>
+      </li>
+      <li>
+        <button class="game" type="button" aria-haspopup="dialog" data-universe="10327032366" data-visits="4042743" data-peak="2002" data-link="https://www.roblox.com/games/127128015046640/Sherbert-Phonk-Game">
+          <span class="shot"><img src="assets/sherbert-phonk.webp" alt="" width="768" height="432" loading="lazy"><img class="mood left" src="assets/mood-cake.webp" alt="" width="409" height="420" loading="lazy"></span>
+          <span class="name">Sherbert Phonk Game</span>
+          <span class="role">Lead Developer</span>
+          <span class="stats"></span>
+        </button>
+        <p class="desc" hidden>Has Sherbert vs Yeti taken over your algorithm?
+
+🎁USE CODES:
+⭐CHRISTMAS
+⭐UPD3
+⭐NEWCHARACTERS
+
+How to play: 
+🗣️SHOUT to gain Decibels and destroy parts!
+⬆️ Unlock different upgrades to scale your shout power &amp; sound waves!
+🌀 Rebirth to gain more multipliers, better upgrades &amp; unlock characters with buffs!
+🏆 Make your way on top of the leaderboards by grinding!
+
+👍Like the game &amp; Join the group for a 1.25x multiplier! 
+👥We also post updates on the game in our group!
+
+⭐Credits: 
+Heavily inspired by Ryu Ishigori Game!
+Credit to SPICYham for the other version of the character!
+Credits to headbop guy, gotham, and witty for character inspiration
+
+Tags: Sherbert, Plants Vs Zombies, PVZ, Yeti, Low Cortisol, AFK, Larp, Shout, Music, Soundwaves, Decibels, Breaking, Destruction, Incremental, Beam, Clash, Upgrades, Grind, Idle, Funny, Meme, Powerful, Overpowered, Phonk, Clicker, Simulator, Grinding, Niche, Trend, Tuff, Phonk, Warden, Chess, Wittyalien, Gotham, Rook, Headbop, Inumaki, Huss</p>
+      </li>
+      <li>
+        <button class="game" type="button" aria-haspopup="dialog" data-link="https://www.roblox.com/communities/35453662">
+          <span class="shot"><img src="assets/zenless-showdown.webp" alt="" width="768" height="432" loading="lazy"><img class="mood right" src="assets/mood-cool.webp" alt="" width="398" height="420" loading="lazy"></span>
+          <span class="name">Zenless Showdown</span>
+          <span class="role">Former Lead Developer</span>
+          <span class="stats">Unreleased</span>
+        </button>
+        <p class="desc" hidden>A Roblox action RPG based on Zenless Zone Zero, with battlegrounds-style combat. It isn't out yet.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section class="ending">
+    <div class="sky" aria-hidden="true">
+    <div class="light a"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/flame-a-still.svg"><img class="flame" src="assets/flame-a.svg" alt="" width="486" height="1002" loading="lazy"></picture><img src="assets/candle-a.webp" alt="" width="900" height="1094" loading="lazy"></div>
+    </div>
+    <div class="light b far one"><img class="flame" src="assets/flame-b-still.svg" alt="" width="303" height="396" loading="lazy"><img src="assets/candle-b.webp" alt="" width="672" height="681" loading="lazy"></div>
+    <div class="light b far two"><img class="flame" src="assets/flame-b-still.svg" alt="" width="303" height="396" loading="lazy"><img src="assets/candle-b.webp" alt="" width="672" height="681" loading="lazy"></div>
+    <div class="light b far three"><img class="flame" src="assets/flame-b-still.svg" alt="" width="303" height="396" loading="lazy"><img src="assets/candle-b.webp" alt="" width="672" height="681" loading="lazy"></div>
+    <img class="star s1" src="assets/star.webp" alt="" width="360" height="360" loading="lazy">
+    <img class="star s2" src="assets/star-gold.webp" alt="" width="360" height="360" loading="lazy">
+    <img class="star s3" src="assets/star.webp" alt="" width="360" height="360" loading="lazy">
+    <img class="star s4" src="assets/star-gold.webp" alt="" width="360" height="360" loading="lazy">
+    <img class="star s5" src="assets/star.webp" alt="" width="360" height="360" loading="lazy">
+    <img class="star s6" src="assets/star.webp" alt="" width="360" height="360" loading="lazy">
+    <img class="friends" src="assets/friends.webp" alt="Drawing of Mood_Nano's character hugging two friends' characters" width="1600" height="925" loading="lazy">
+    <div class="light b near"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/flame-b-still.svg"><img class="flame" src="assets/flame-b.svg" alt="" width="303" height="396" loading="lazy"></picture><img src="assets/candle-b.webp" alt="" width="672" height="681" loading="lazy"></div>
+    <div class="light c"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/flame-b-still.svg"><img class="flame" src="assets/flame-b.svg" alt="" width="303" height="396" loading="lazy"></picture><img src="assets/candle-c.webp" alt="" width="819" height="861" loading="lazy"></div>
+    <div class="ask">
+      <h2>Want to work together?</h2>
+      <button class="pill primary" type="button" data-open="message"><svg aria-hidden="true"><use href="#mail"/></svg>Message</button>
+    </div>
+  </section>
+  <footer class="foot">
+    <p>Music: <a href="https://soundcloud.com/scizzie/minecraft" target="_blank" rel="noopener">minecraft</a> by Scizzie. © 2023 Scizzie, under exclusive license to The System. Played through SoundCloud.</p>
+  </footer>
+</main>
+
+<!-- Background song, played by SoundCloud's own small player -->
+<aside class="song" id="song" aria-label="Background music" hidden>
+  <p class="track"><b>minecraft</b>Scizzie</p>
+  <iframe id="song-player" title="minecraft by Scizzie, on SoundCloud" allow="autoplay" scrolling="no"></iframe>
+  <p id="song-note" hidden>The song can't play right now.</p>
+  <button id="song-off" type="button" aria-label="Turn music off" title="Turn music off"><svg aria-hidden="true"><use href="#cross"/></svg></button>
+</aside>
+
+<dialog id="message" aria-labelledby="m-title">
+  <div class="hello" aria-hidden="true"><img src="assets/mood-cheers.webp" alt="" width="569" height="640" loading="lazy"><img src="assets/mood-please.webp" alt="" width="598" height="640" loading="lazy"></div>
+  <div class="card">
+  <button class="round close" type="button" aria-label="Close"><svg aria-hidden="true"><use href="#cross"/></svg></button>
+  <div class="ways">
+    <h3 id="m-title">Message me</h3>
+
+    <a class="row" href="https://discord.gg/aaC2sd5e4E">
+      <svg role="img" aria-label="Discord"><use href="#discord"/></svg>
+      <span class="who"><b id="server-name">Mood portfolio</b><span>Discord server</span></span>
+      <img class="server" id="server-icon" src="assets/discord.webp" alt="" width="128" height="128">
+    </a>
+
+    <a class="row" href="https://www.roblox.com/users/1997940624/profile">
+      <svg role="img" aria-label="Roblox"><use href="#roblox"/></svg>
+      <span class="who"><b><span>Mood<span class="dash">_</span>Nano</span> <svg class="badge" role="img" aria-label="Verified"><use href="#verified"/></svg></b><span>@Aristryz</span></span>
+      <img class="avatar" data-avatar src="assets/avatar.webp" alt="" width="128" height="128">
+    </a>
+
+    <div class="row">
+      <svg role="img" aria-label="Email"><use href="#mail"/></svg>
+      <a class="who" href="mailto:moodnano.dev@gmail.com"><b>moodnano.dev<wbr>@gmail.com</b><span>Email</span></a>
+      <button class="round" id="copy" type="button" aria-label="Copy email address">
+        <svg class="sheets" aria-hidden="true"><use href="#copy-icon"/></svg>
+        <svg class="tick" aria-hidden="true"><use href="#tick"/></svg>
+      </button>
+    </div>
+  </div>
+  </div>
+</dialog>
+
+<dialog id="details" aria-labelledby="d-name">
+  <button class="round close" type="button" aria-label="Close"><svg aria-hidden="true"><use href="#cross"/></svg></button>
+  <div class="cover"><img id="d-image" alt="" width="768" height="432"><img id="d-mood" alt=""></div>
+  <div class="details">
+    <h3 id="d-name"></h3>
+    <span class="role" id="d-role"></span>
+    <div class="numbers" id="d-stats"></div>
+    <a class="pill primary" id="d-link"><svg aria-hidden="true"><use href="#roblox"/></svg><span id="d-label"></span></a>
+  </div>
+  <div class="about">
+    <h4>About</h4>
+    <p class="text" id="d-text" tabindex="0"></p>
+  </div>
+</dialog>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const wait = ms => new Promise(done => setTimeout(done, ms));
+  const short = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
+  const exact = new Intl.NumberFormat('en');
+
+  /* ---------- Intro: she peeks in, looks around, ducks away and the animated art opens up ---------- */
+  const hero = document.querySelector('.hero');
+  const curtain = document.querySelector('.curtain');
+  const peek = document.querySelector('.peek');
+  const POP = 'cubic-bezier(.2, 1.25, .4, 1)';
+
+  // x and y in % of the empty side, size, turn, gold or green
+  const STARS = [
+    [9, 80, 20, -14, 1], [28, 44, 31, 10], [6, 16, 14, 24, 1], [48, 84, 23, 30],
+    [52, 13, 24, -20, 1], [65, 50, 42, -8, 1], [88, 20, 30, 14], [90, 79, 32, 22, 1],
+    [30, 8, 10, 8], [70, 93, 12, -16], [99, 49, 14, -30], [73, 21, 9, 40, 1],
+  ];
+
+  function popStars() {
+    const pops = document.querySelector('.pops');
+    pops.innerHTML = STARS.map(([x, y, size, , gold]) => `<img src="assets/star${gold ? '-gold' : ''}.webp" alt="" width="360" height="360" style="--x:${x};--y:${y};--s:${size}">`).join('');
+    const box = pops.getBoundingClientRect();
+    const herX = Math.min(innerHeight * .94, innerWidth * 1.12) * .3, herY = innerHeight - herX;
+
+    STARS.forEach(([x, y, , turn], i) => {
+      const star = pops.children[i];
+      const dx = herX - (box.left + box.width * x / 100), dy = herY - (box.top + box.height * y / 100);
+      const far = Math.hypot(dx, dy) / Math.max(innerWidth, innerHeight);
+      star.animate([
+        { transform: `translate(${dx}px, ${dy}px) scale(0) rotate(${turn - 200}deg)` },
+        { transform: `translate(0, 0) scale(1) rotate(${turn}deg)` },
+      ], { duration: 600 + far * 350, delay: 300 + far * 450, easing: 'cubic-bezier(.2, 1.350, .4, 1)', fill: 'both' });
+      // they float up and down once a second, like in the art
+      star.animate({ translate: ['0 5%', '0 -5%'] }, { duration: 500, delay: i * -170, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' });
+    });
+  }
+
+  async function intro() {
+    let skipped = false, playing = null;
+    const skip = () => { skipped = true; playing?.finish(); };
+    addEventListener('pointerdown', skip);
+    addEventListener('keydown', skip);
+
+    const step = async (frames, options) => {
+      if (skipped) return;
+      playing = peek.animate(frames, { fill: 'forwards', ...options });
+      await playing.finished;
+    };
+
+    // Don't leave people on an empty screen if the picture is slow
+    const loaded = await Promise.race([peek.firstElementChild.decode().then(() => true, () => false), wait(2500).then(() => false)]);
+
+    if (loaded) {
+      peek.classList.add('ready');
+      if (!skipped) popStars();
+      await step([{ translate: '-95% 75%', rotate: '-18deg' }, { translate: '-6% 6%', rotate: '0deg' }], { duration: 750, delay: 150, easing: POP, fill: 'both' });
+      await step([{ rotate: '0deg' }, { rotate: '-3deg', offset: .3 }, { rotate: '-3deg', offset: .5 }, { rotate: '1.5deg', offset: .8 }, { rotate: '0deg' }], { duration: 900, delay: 120, easing: 'ease-in-out' });
+    }
+    removeEventListener('pointerdown', skip);
+    removeEventListener('keydown', skip);
+    openSite(loaded);
+  }
+
+  function openSite(fromHer) {
+    // The site opens as a circle from where she is, or from the middle if she never showed up
+    const her = peek.getBoundingClientRect();
+    const x = fromHer ? her.left + her.width * .45 : innerWidth / 2;
+    const y = fromHer ? her.top + her.height * .6 : innerHeight / 2;
+    const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+
+    root.classList.replace('intro', 'opening');
+    if (fromHer) {
+      peek.animate([{ translate: '-6% 6%', rotate: '0deg', easing: 'ease-out' }, { translate: '-5% 3%', rotate: '1deg', offset: .3, easing: 'ease-in' }, { translate: '-105% 85%', rotate: '-20deg' }], { duration: 600, fill: 'forwards' });
+    }
+    hero.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${reach}px at ${x}px ${y}px)`] }, { duration: 850, delay: 120, easing: 'cubic-bezier(.6, 0, .3, 1)', fill: 'backwards' })
+      .finished.finally(() => {
+        root.classList.remove('opening');
+        curtain.remove();
+        peek.remove();
+        startMusic();
+      });
+
+    const from = {
+      left:  { opacity: 0, translate: '-70px 24px', rotate: '-12deg' },
+      right: { opacity: 0, translate: '70px 24px', rotate: '12deg' },
+      up:    { opacity: 0, translate: '0 36px' },
+    };
+    document.querySelectorAll('[data-in]').forEach((el, i) => {
+      el.animate([from[el.dataset.in], { opacity: 1, translate: '0 0', rotate: '0deg' }], { duration: 650, delay: 500 + i * 70, easing: POP, fill: 'backwards' });
+    });
+    // The round buttons wait until the site has opened all the way
+    for (const button of [musicButton, themeButton]) button.animate({ opacity: [0, 1] }, { duration: 300, delay: 970, fill: 'backwards' });
+  }
+
+  /* ---------- Top bar and jumping to a section ---------- */
+  new IntersectionObserver(([entry]) => root.classList.toggle('scrolled', !entry.isIntersecting && !root.classList.contains('opening')), { rootMargin: '-72px 0px 0px' })
+    .observe(document.querySelector('.actions'));
+
+  // Scrolls without adding #games to the address, so a refresh still plays the intro
+  for (const link of document.querySelectorAll('a[href^="#"]')) {
+    link.addEventListener('click', e => {
+      e.preventDefault();
+      document.querySelector(link.getAttribute('href')).scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' });
+    });
+  }
+
+  /* ---------- Dark and light ---------- */
+  const themeButton = $('theme');
+
+  function setTheme(theme) {
+    root.dataset.theme = theme;
+    themeButton.setAttribute('aria-label', `Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`);
+    document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#17134b' : '#e8e5ff';
+  }
+  setTheme(root.dataset.theme);
+
+  const introDone = root.classList.contains('intro') ? intro() : Promise.resolve();
+
+  themeButton.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('mood-theme', next); } catch {}
+    if (!document.startViewTransition || calm.matches) return setTheme(next);
+
+    const box = themeButton.getBoundingClientRect();
+    const x = box.x + box.width / 2, y = box.y + box.height / 2;
+    const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    document.startViewTransition(() => setTheme(next)).ready.then(() => {
+      root.animate(
+        { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${reach}px at ${x}px ${y}px)`] },
+        { duration: 550, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)' });
+    }, () => {});
+  });
+
+  /* ---------- Pop-ups ---------- */
+  for (const box of document.querySelectorAll('dialog')) {
+    box.querySelector('.close').addEventListener('click', () => box.close());
+    box.addEventListener('click', e => { if (e.target === box) box.close(); });
+  }
+  for (const button of document.querySelectorAll('[data-open]')) {
+    button.addEventListener('click', () => $(button.dataset.open).showModal());
+  }
+
+  // Copying the email also gets a thank you
+  const copy = $('copy');
+  const hello = document.querySelector('.hello');
+  const THANKS_TIME = 1600;
+  let startTime = 0;
+  let thanking = false;
+
+  function showThanks(on) {
+    thanking = on;
+    copy.classList.toggle('done', on);
+    hello.classList.toggle('thanks', on);
+    copy.setAttribute('aria-label', on ? 'Copied' : 'Copy email address');
+  }
+
+  // Runs every frame while the thank you is up. Only one of these is ever going.
+  function checkThanks() {
+    const currentTime = performance.now();
+    if (currentTime - startTime < THANKS_TIME) requestAnimationFrame(checkThanks);
+    else showThanks(false);
+  }
+
+  copy.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText('moodnano.dev@gmail.com'); } catch { return; }
+    startTime = performance.now();   // clicking again just moves the start time
+    if (thanking) return;
+    showThanks(true);
+    checkThanks();
+  });
+
+  /* ---------- Animated art: only plays while it's on screen ---------- */
+  const film = document.querySelector('.film');
+  if (!calm.matches) {
+    new IntersectionObserver(([entry]) => entry.isIntersecting ? film.play().catch(() => {}) : film.pause(), { rootMargin: '300px' }).observe(film);
+  }
+
+  /* ---------- Game tiles and details ---------- */
+  const tiles = [...document.querySelectorAll('.game')];
+  const details = $('details');
+  let current = null;
+
+  // Each stat as [number, label], skipping the ones we don't have
+  function statsOf(tile, full) {
+    const { visits, peak, playing } = tile.dataset;
+    const list = [];
+    if (visits) list.push([(full ? exact : short).format(visits), 'visits']);
+    if (peak) list.push([exact.format(Math.max(peak, playing || 0)), full ? 'peak players' : 'peak']);
+    if (Number(playing)) list.push([exact.format(playing), full ? 'playing now' : 'playing']);
+    return list;
+  }
+
+  function paint(parent, list) {
+    parent.replaceChildren(...list.map(([number, label]) => {
+      const item = document.createElement('span');
+      const b = document.createElement('b');
+      b.textContent = number;
+      item.append(b, ' ' + label);
+      return item;
+    }));
+  }
+
+  function paintTile(tile) {
+    if (tile.dataset.visits) paint(tile.querySelector('.stats'), statsOf(tile, false));
+  }
+
+  function paintDetails() {
+    const live = Boolean(current.dataset.visits);
+    $('d-image').src = current.querySelector('img').src;
+    const mood = current.querySelector('.mood');
+    $('d-mood').src = mood.src;
+    $('d-mood').className = mood.className;
+    $('d-name').textContent = current.querySelector('.name').textContent;
+    $('d-role').textContent = current.querySelector('.role').textContent;
+    $('d-link').href = current.dataset.link;
+    $('d-label').textContent = live ? 'Play on Roblox' : 'Open the Roblox group';
+    $('d-text').textContent = current.nextElementSibling.textContent;
+    if (live) paint($('d-stats'), statsOf(current, true));
+    else $('d-stats').textContent = current.querySelector('.stats').textContent;
+  }
+
+  for (const tile of tiles) {
+    paintTile(tile);
+    tile.addEventListener('click', () => {
+      current = tile;
+      paintDetails();
+      details.showModal();
+      details.scrollTop = $('d-text').scrollTop = 0;
+    });
+  }
+
+  /* ---------- Big counters ---------- */
+  // Every digit gets the same width, so the number doesn't shake while it counts
+  function showNumber(el, n) {
+    const text = exact.format(Math.round(n));
+    if (el.ariaLabel === text) return;
+    el.ariaLabel = text;
+    el.replaceChildren(...[...text].map(ch => {
+      const i = document.createElement('i');
+      if (ch === ',') i.className = 'sep';
+      i.textContent = ch;
+      return i;
+    }));
+  }
+
+  function count(el, to, ms) {
+    const from = Number(el.dataset.now ?? 0), start = performance.now(), run = {};
+    el.run = run;
+    if (calm.matches) ms = 0;
+    (function frame(now) {
+      if (el.run !== run) return;
+      const t = ms ? Math.min(1, Math.max(0, (now - start) / ms)) : 1;
+      el.dataset.now = from + (to - from) * (ms > 5000 ? t : 1 - (1 - t) ** 3);
+      showNumber(el, Number(el.dataset.now));
+      if (t < 1) requestAnimationFrame(frame);
+    })(start);
+  }
+
+  const allVisits = $('all-visits');
+  const sum = key => tiles.reduce((total, t) => total + Number(t.dataset[key] || 0), 0);
+  count(allVisits, sum('visits'), 0);
+
+  /* ---------- Live numbers ----------
+     Roblox's own API can't be read from other sites, so this goes through RoProxy,
+     a public mirror of it. If it's down, the numbers saved in the HTML stay and
+     the player counts stay hidden. */
+  const byId = new Map(tiles.filter(t => t.dataset.universe).map(t => [Number(t.dataset.universe), t]));
+  const statsUrl = 'https://games.roproxy.com/v1/games?universeIds=' + [...byId.keys()].join(',');
+  let firstLoad = true;
+
+  async function getJson(url) {
+    const res = await fetch(url, { signal: AbortSignal.timeout(10000) });
+    if (!res.ok) throw new Error(res.status);
+    return res.json();
+  }
+
+  async function refresh() {
+    if (document.hidden) return;
+    try {
+      for (const g of (await getJson(statsUrl)).data) {
+        const tile = byId.get(g.id);
+        if (!tile || !g.visits) continue;
+        tile.dataset.visits = g.visits;
+        tile.dataset.playing = g.playing;
+        if (g.description) tile.nextElementSibling.textContent = g.description.trim();
+        paintTile(tile);
+      }
+      if (details.open) paintDetails();
+
+      $('now').hidden = sum('playing') === 0;
+      await introDone;
+      // After the first load, new visits are counted up over the minute until the next check
+      count(allVisits, sum('visits'), firstLoad ? 1500 : 55000);
+      count($('all-playing'), sum('playing'), 1200);
+      firstLoad = false;
+    } catch {
+      // Offline or RoProxy is down: keep what's on the page and try again next time
+    }
+  }
+  refresh();
+  setInterval(refresh, 60000);
+  document.addEventListener('visibilitychange', refresh);
+
+  /* ---------- Background music ----------
+     The song plays by default. Browsers block sound until the visitor clicks, taps or
+     presses a key, so when it can't start by itself it starts at that moment.
+     Turning it off is remembered. It pauses for the showcase video and in hidden tabs. */
+  const SONG = 'https://api.soundcloud.com/tracks/1588057443';   // Scizzie - minecraft
+  const VOLUME = 25;   // 0 to 100
+  const musicButton = $('music'), songBar = $('song'), songFrame = $('song-player');
+  let song = null, songReady = false, musicOn = false, videoPlaying = false;
+  let songWaiting = true;        // until the browser lets it play for the first time
+  let pausedByVisitor = false;   // with the pause button in the player itself
+
+  const songAllowed = () => musicOn && !videoPlaying && !document.hidden;
+
+  function updateSong() {
+    if (!songReady) return;
+    songAllowed() && !pausedByVisitor ? song.play() : song.pause();
+  }
+
+  function showMusicButton() {
+    const lit = musicOn && !songWaiting;
+    musicButton.setAttribute('aria-pressed', lit);
+    musicButton.title = lit ? 'Turn music off' : 'Turn music on';
+  }
+
+  function setMusic(on) {
+    musicOn = on;
+    pausedByVisitor = false;
+    try { localStorage.setItem('mood-music', on ? 'on' : 'off'); } catch {}
+    songBar.hidden = !on;
+    root.dataset.music = on ? 'on' : 'off';
+    if (!on) stopWaiting();
+    if (on && !song) loadSong();
+    showMusicButton();
+    updateSong();
+  }
+
+  function loadSong() {
+    song = {};
+    songFrame.src = 'https://w.soundcloud.com/player/?' + new URLSearchParams({ url: SONG, color: '#ff86e4', inverse: true, auto_play: false, show_user: true });
+    const api = document.createElement('script');
+    api.src = 'https://w.soundcloud.com/player/api.js';
+    api.onload = connectSong;
+    api.onerror = songProblem;
+    document.head.append(api);
+  }
+
+  function connectSong() {
+    const { READY, PLAY, PLAY_PROGRESS, PAUSE, FINISH, ERROR } = SC.Widget.Events;
+    song = SC.Widget(songFrame);
+    song.bind(READY, () => { songReady = true; song.setVolume(VOLUME); updateSong(); });
+    song.bind(PLAY, () => { pausedByVisitor = false; if (!songAllowed()) song.pause(); });
+    song.bind(PLAY_PROGRESS, songStarted);
+    song.bind(PAUSE, () => { pausedByVisitor = songAllowed() && !songWaiting; });
+    song.bind(FINISH, () => { pausedByVisitor = false; song.seekTo(0); updateSong(); });
+    song.bind(ERROR, songProblem);
+  }
+
+  function songStarted(e) {
+    if (!songWaiting || !e.currentPosition) return;
+    songWaiting = false;
+    stopWaiting();
+    showMusicButton();
+  }
+
+  function songProblem() {
+    songReady = songWaiting = false;
+    stopWaiting();
+    showMusicButton();
+    songFrame.hidden = true;
+    $('song-note').hidden = false;
+  }
+
+  // The first click, tap or key press anywhere starts the song
+  function firstTouch(e) {
+    if (!e.target.closest?.('#screen, #music, #song')) updateSong();
+  }
+  function stopWaiting() {
+    for (const name of ['pointerup', 'keydown']) document.removeEventListener(name, firstTouch);
+  }
+
+  function startMusic() {
+    if (root.dataset.music === 'off' || musicOn) return;
+    for (const name of ['pointerup', 'keydown']) document.addEventListener(name, firstTouch);
+    setMusic(true);
+  }
+
+  musicButton.addEventListener('click', () => setMusic(!musicOn || songWaiting));
+  $('song-off').addEventListener('click', () => { setMusic(false); musicButton.focus(); });
+  document.addEventListener('visibilitychange', updateSong);
+  if (!root.classList.contains('intro')) startMusic();   // otherwise it starts when the intro is done
+
+  /* ---------- Showcase video ----------
+     It only downloads once someone presses play, and goes back to its cover at the end. */
+  const screenBox = $('screen'), clip = $('clip');
+  function showCover() {
+    screenBox.classList.remove('playing');
+    clip.controls = false;
+    clip.load();
+  }
+  $('play').addEventListener('click', () => {
+    screenBox.classList.add('playing');
+    clip.controls = true;
+    clip.play().catch(showCover);
+    clip.focus();
+  });
+  clip.addEventListener('ended', showCover);
+  clip.addEventListener('play', () => { videoPlaying = true; updateSong(); });
+  for (const name of ['pause', 'ended', 'emptied']) clip.addEventListener(name, () => { videoPlaying = false; updateSong(); });
+
+  /* ---------- Live avatar and Discord icon ----------
+     Checked each time the page opens. The pictures in assets/ show first and
+     stay if Roblox or Discord can't be reached. */
+  const ROBLOX_USER = '1997940624';
+  const DISCORD_INVITE = 'aaC2sd5e4E';
+
+  // Load the new picture first, so a failed one never replaces the saved one
+  async function swap(images, url) {
+    const next = new Image();
+    next.src = url;
+    await next.decode();
+    for (const img of images) img.src = url;
+  }
+
+  async function updateAvatar() {
+    const { data: [shot] } = await getJson(`https://thumbnails.roproxy.com/v1/users/avatar-headshot?userIds=${ROBLOX_USER}&size=180x180&format=Png&isCircular=false`);
+    if (shot?.state !== 'Completed') return;
+    await swap(document.querySelectorAll('[data-avatar]'), shot.imageUrl);
+  }
+
+  async function updateServer() {
+    const { guild } = await getJson(`https://discord.com/api/v10/invites/${DISCORD_INVITE}`);
+    if (!guild) return;
+    $('server-name').textContent = guild.name;
+    if (!guild.icon) return;
+    const type = guild.icon.startsWith('a_') ? 'gif' : 'webp';
+    await swap([$('server-icon')], `https://cdn.discordapp.com/icons/${guild.id}/${guild.icon}.${type}?size=128`);
+  }
+
+  updateAvatar().catch(() => {});
+  updateServer().catch(() => {});
+</script>
+</body>
+</html>
